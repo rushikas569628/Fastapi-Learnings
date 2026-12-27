@@ -62,8 +62,15 @@ async def read_book(book_id:int):
             return book
     return {"error":"Book not found"}
 
+@app.get("/books/")
+async def read_book_by_rating(book_rating:int):
+    books_by_rating=[]
+    for book in Books:
+        if book.rating==book_rating:
+            books_by_rating.append(book)
+    return books_by_rating
 
-
+    
 @app.post("/createe_book")
 async def createe_book(book_request:BookRequest):
     new_book=Book(**book_request.model_dump())
