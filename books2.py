@@ -21,8 +21,9 @@ class BookRequest(BaseModel):
     description:str=Field(min_length=1,max_length=100)
     rating:int=Field(gt=0,lt=5)
     published_date:int=Field(gt=0)
-    model_config={
-        "json_schema_extra":{
+
+    class Config:
+        schema_extra={
             "example":{
                 "title":"A new book",
                 "author":"Coding",
@@ -31,7 +32,7 @@ class BookRequest(BaseModel):
                 "published_date":2024
             }
         }
-    }
+    
 Books=[
     Book(1,"Book 1","Author 1","Description 1",5,2014),
     Book(2,"Book 2","Author 2","Description 2",4,2004),
@@ -57,6 +58,14 @@ async def create_book(book_request:BookRequest):
     Books.append(new_book)
     return new_book
 """
+@app.get("/books/{published_date}")
+async def read_book_by_published_date(published_date:int):
+    books_by_published_date=[]
+    for book in Books:
+        if book.published_date==published_date:
+            books_by_published_date.append(book)
+    return books_by_published_date
+ 
 
 @app.get("/books/{book_id}")
 async def read_book(book_id:int):
@@ -99,3 +108,4 @@ async def delete_book(book_id:int):
         if Books[i].id==book_id:
             Books.pop(i)
             break
+
