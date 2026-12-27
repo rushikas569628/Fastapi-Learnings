@@ -69,7 +69,6 @@ async def read_book_by_rating(book_rating:int):
         if book.rating==book_rating:
             books_by_rating.append(book)
     return books_by_rating
-
     
 @app.post("/createe_book")
 async def createe_book(book_request:BookRequest):
@@ -82,3 +81,18 @@ def find_book_by_id(book:Book):
     else:
         book.id=1
     return book
+
+@app.put("/books/update_book")
+async def update_book(book:BookRequest):
+    for i in range(len(Books)):
+        if Books[i].id==book.id:
+            Books[i]=book
+            return Books[i]
+    return {"error":"Book not found"} 
+
+@app.delete("/books/{book_id}")
+async def delete_book(book_id:int):
+    for i in range(len(Books)):
+        if Books[i].id==book_id:
+            Books.pop(i)
+            break
