@@ -5,12 +5,13 @@ from pydantic import BaseModel, Field
 
 app=FastAPI()
 class Book:
-    def __init__(self,id:int,title:str,author:str,description:str,rating:int):
+    def __init__(self,id:int,title:str,author:str,description:str,rating:int,published_date:int):
         self.id=id
         self.title=title
         self.author=author
         self.description=description
         self.rating=rating
+        self.published_date=published_date
 
 #Body() to pydantic BaseModel
 class BookRequest(BaseModel):
@@ -19,23 +20,25 @@ class BookRequest(BaseModel):
     author:str=Field(min_length=1)
     description:str=Field(min_length=1,max_length=100)
     rating:int=Field(gt=0,lt=5)
+    published_date:int=Field(gt=0)
     model_config={
         "json_schema_extra":{
             "example":{
                 "title":"A new book",
                 "author":"Coding",
                 "description":"A new description",
-                "rating":4
+                "rating":4,
+                "published_date":2024
             }
         }
     }
 Books=[
-    Book(1,"Book 1","Author 1","Description 1",5),
-    Book(2,"Book 2","Author 2","Description 2",4),
-    Book(3,"Book 3","Author 3","Description 3",3),
-    Book(4,"Book 4","Author 4","Description 4",5),
-    Book(5,"Book 5","Author 5","Description 5",4),
-    Book(6,"Book 6","Author 6","Description 6",3)
+    Book(1,"Book 1","Author 1","Description 1",5,2014),
+    Book(2,"Book 2","Author 2","Description 2",4,2004),
+    Book(3,"Book 3","Author 3","Description 3",3,1924),
+    Book(4,"Book 4","Author 4","Description 4",5,1824),
+    Book(5,"Book 5","Author 5","Description 5",4,2002),
+    Book(6,"Book 6","Author 6","Description 6",3,2000)
 ]
 
 @app.get("/books")
