@@ -2,6 +2,7 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException,Path
 from pydantic import BaseModel, Field
+from starlette import status
 
 app=FastAPI()
 class Book:
@@ -45,7 +46,7 @@ Books=[
     Book(6,"Book 6","Author 6","Description 6",3,2000)
 ]
 
-@app.get("/books")
+@app.get("/books",status_code=status.HTTP_200_OK)
 async def read_all_books():
     return Books
 """
@@ -61,7 +62,7 @@ async def create_book(book_request:BookRequest):
     Books.append(new_book)
     return new_book
 """
-@app.get("/books/publish/{published_date}")
+@app.get("/books/publish/{published_date}",status_code=status.HTTP_200_OK)
 async def read_book_by_published_date(published_date:int=Path(gt=0)):
     books_by_published_date=[]
     for book in Books:
@@ -77,7 +78,7 @@ async def read_book(book_id:int=Path(gt=0)):
             return book
     raise HTTPException(status_code=404,detail="Item not found")
     
-@app.get("/books/")
+@app.get("/books/",status_code=status.HTTP_200_OK)
 async def read_book_by_rating(book_rating:int):
     books_by_rating=[]
     for book in Books:
@@ -85,10 +86,11 @@ async def read_book_by_rating(book_rating:int):
             books_by_rating.append(book)
     return books_by_rating
     
-@app.post("/createe_book")
+@app.post("/createe_book",status_code=status.HTTP_201_CREATED)
 async def createe_book(book_request:BookRequest):
     new_book=Book(**book_request.model_dump())
     Books.append(find_book_by_id(new_book))
+    return new_book
 
 def find_book_by_id(book:Book):
     if len(Books)>0:
@@ -97,7 +99,7 @@ def find_book_by_id(book:Book):
         book.id=1
     return book
 
-@app.put("/books/update_book")
+@app.put("/books/update_book",status_code=status.HTTP_204_NO_CONTENT)
 async def update_book(book:BookRequest):
     book_changed=False
     for i in range(len(Books)):
@@ -107,7 +109,7 @@ async def update_book(book:BookRequest):
     if not book_changed:
         raise HTTPException(status_code=404,detail="Item not found")
     
-@app.delete("/books/{book_id}")
+@app.delete("/books/{book_id}",status_code=status.HTTP_204_NO_CONTENT)
 async def delete_book(book_id:int):
     book_changed=False
     for i in range(len(Books)):
